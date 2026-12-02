@@ -94,7 +94,11 @@ function freeChapterReadable(currentUserId: string | null) {
     AND (
       ${currentUserId}::UUID IS NOT NULL
       OR NOT COALESCE((
-        SELECT (value->>'free_chapters_require_login')::BOOLEAN
+        -- The admin save stores the features object as a JSON *string*, so unwrap it before reading the flag.
+        SELECT (
+          (CASE WHEN jsonb_typeof(value) = 'string' THEN (value #>> '{}')::JSONB ELSE value END)
+          ->> 'free_chapters_require_login'
+        )::BOOLEAN
         FROM website_configs
         WHERE key = 'features'
       ), FALSE)
