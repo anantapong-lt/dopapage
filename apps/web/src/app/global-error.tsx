@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { notoSansThai } from '@/lib/fonts'
 import './globals.css'
 
@@ -10,6 +11,20 @@ export default function GlobalError({
   error: Error & { digest?: string }
   unstable_retry: () => void
 }) {
+  useEffect(() => {
+    // Most of these errors come from a short API outage (restart/deploy), so retry once automatically.
+    // The 30 second guard stops an endless loop when the error is real.
+    try {
+      const lastRetry = Number(window.sessionStorage.getItem('global-error-retried-at') ?? 0)
+      if (Date.now() - lastRetry < 30_000) return
+      window.sessionStorage.setItem('global-error-retried-at', String(Date.now()))
+    } catch {
+      return
+    }
+    const timer = window.setTimeout(() => unstable_retry(), 1500)
+    return () => window.clearTimeout(timer)
+  }, [unstable_retry])
+
   return (
     <html lang="th">
       <body className={`${notoSansThai.variable} font-sans antialiased`}>

@@ -16,12 +16,30 @@ export const dynamic = 'force-dynamic'
 
 const PAGE_SIZE = 12
 
-async function DeferredPopularSection() {
-  const data = await getLandingStories('popular', 1, PAGE_SIZE, undefined, undefined, undefined, undefined, {
-    cookieHeader: (await cookies()).toString(),
-  })
+// The API can be unreachable for a few seconds (restart/deploy, flaky DNS). Retry once before giving up
+// so a refresh in that window does not turn into the global error page.
+async function withRetry<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load()
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    return load()
+  }
+}
 
-  return <PopularSection data={data} renderedAt={Date.now()} />
+async function DeferredPopularSection() {
+  const cookieHeader = (await cookies()).toString()
+
+  try {
+    const data = await withRetry(() => getLandingStories('popular', 1, PAGE_SIZE, undefined, undefined, undefined, undefined, {
+      cookieHeader,
+    }))
+
+    return <PopularSection data={data} renderedAt={Date.now()} />
+  } catch {
+    // A secondary section must not take down the whole home page.
+    return null
+  }
 }
 
 function PopularSectionSkeleton() {
@@ -59,16 +77,21 @@ function PopularSectionSkeleton() {
 }
 
 async function DeferredRisingAuthorsSection() {
-  const { profiles } = await getRandomWriterProfiles()
+  try {
+    const { profiles } = await withRetry(() => getRandomWriterProfiles())
 
-  return <RisingAuthorsSection profiles={profiles} />
+    return <RisingAuthorsSection profiles={profiles} />
+  } catch {
+    return null
+  }
 }
 
 export default async function HomePage() {
   // Keep the LCP covers in the initial HTML, outside streamed placeholders.
-  const latest = await getLandingStories('latest', 1, PAGE_SIZE, undefined, undefined, undefined, undefined, {
-    cookieHeader: (await cookies()).toString(),
-  })
+  const cookieHeader = (await cookies()).toString()
+  const latest = await withRetry(() => getLandingStories('latest', 1, PAGE_SIZE, undefined, undefined, undefined, undefined, {
+    cookieHeader,
+  }))
   const renderedAt = Date.now()
 
   return (
