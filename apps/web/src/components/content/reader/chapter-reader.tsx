@@ -48,6 +48,7 @@ export function ChapterReader({ data, commentsEnabled }: { data: PublicChapterRe
   const audioRef = useRef<HTMLAudioElement>(null)
   const isAutoAdvancingRef = useRef(false)
   const hasChangedReadingSettingsRef = useRef(false)
+  const previousStatusRef = useRef(status)
   const selectedAudio = data.audio_versions.find((audio) => audio.voice_slot === settings.preferredTtsVoice)
     ?? data.audio_versions[0]
     ?? (data.audio_url ? {
@@ -63,6 +64,13 @@ export function ChapterReader({ data, commentsEnabled }: { data: PublicChapterRe
     setAudioCurrentTime(audio.currentTime)
     void audio.play().catch(() => setIsAutoReading(false))
   }
+
+  useEffect(() => {
+    // Logging out while reading must not leave the chapter on screen: re-render the page on the server
+    // without the session so a chapter that needs a login (or a purchase) is locked again.
+    if (previousStatusRef.current === 'authenticated' && status === 'unauthenticated') router.refresh()
+    previousStatusRef.current = status
+  }, [router, status])
 
   useEffect(() => {
     if (status !== 'authenticated' || !accessToken) return
