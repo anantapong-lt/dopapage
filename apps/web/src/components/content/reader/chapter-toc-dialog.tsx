@@ -71,7 +71,7 @@ export function ChapterTocDialog({
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-bold">{chapter.title}</span>
                 {!chapter.can_read ? (
-                  <LockKeyhole className="size-4 shrink-0 text-muted-foreground" aria-label="ตอนที่ยังไม่ได้ซื้อ" />
+                  <LockKeyhole className="size-4 shrink-0 text-muted-foreground" aria-label={chapter.is_free ? 'ต้องเข้าสู่ระบบก่อนอ่าน' : 'ตอนที่ยังไม่ได้ซื้อ'} />
                 ) : null}
               </button>
             )

@@ -12,6 +12,7 @@ export interface PublicFeatureConfig {
   registration: boolean
   writer_application: boolean
   comments: boolean
+  free_chapters_require_login: boolean
 }
 
 function serverApiUrl(): string {

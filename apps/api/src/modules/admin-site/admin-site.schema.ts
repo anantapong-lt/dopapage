@@ -25,6 +25,7 @@ export const adminSiteConfigBodySchema = t.Object({
     registration: t.Boolean(),
     writer_application: t.Boolean(),
     comments: t.Boolean(),
+    free_chapters_require_login: t.Boolean(),
     topup: t.Boolean(),
     withdrawals: t.Boolean(),
   }),

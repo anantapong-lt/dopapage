@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowUpDown, Columns3, List, LoaderCircle, Volume2 } from 'lucide-react'
+import { ArrowUpDown, Columns3, List, LoaderCircle, LockKeyhole, Volume2 } from 'lucide-react'
 import { GiTwoCoins } from 'react-icons/gi'
 import { useAuth } from '@/components/auth/auth-provider'
 import { ChapterPurchaseDialog } from '@/components/content/chapter-purchase-dialog'
@@ -87,7 +87,8 @@ export function PublicChapterList({
   const [loadError, setLoadError] = useState(false)
   const requestInFlightRef = useRef(false)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
-  const purchasableChapters = chapters.filter((chapter) => !chapter.can_read)
+  // A free chapter that is not readable means the admin requires a login; it is opened (and gated) by the chapter page, not bought.
+  const purchasableChapters = chapters.filter((chapter) => !chapter.can_read && !chapter.is_free)
   const selectedChapters = purchasableChapters.filter((chapter) => (
     selectedChapterIds.includes(chapter.id)
   ))
@@ -220,7 +221,7 @@ export function PublicChapterList({
   }
 
   function startLongPressSelection(chapter: PublicChapter) {
-    if (chapter.can_read || isSelectionMode) return
+    if (chapter.can_read || chapter.is_free || isSelectionMode) return
 
     setLongPressChapterId(chapter.id)
     setIsLongPressProgressActive(false)
@@ -381,7 +382,7 @@ export function PublicChapterList({
                   }`}
                 />
               ) : null}
-              {!chapter.can_read && isSelectionMode ? (
+              {!chapter.can_read && !chapter.is_free && isSelectionMode ? (
                 <Checkbox
                   checked={selectedChapterIds.includes(chapter.id)}
                   onCheckedChange={() => toggleChapterSelection(chapter.id)}
@@ -403,12 +404,12 @@ export function PublicChapterList({
                     return
                   }
 
-                  if (isSelectionMode && !chapter.can_read) {
+                  if (isSelectionMode && !chapter.can_read && !chapter.is_free) {
                     toggleChapterSelection(chapter.id)
                     return
                   }
 
-                  if (chapter.can_read) {
+                  if (chapter.can_read || chapter.is_free) {
                     router.push(
                       `/content/${encodeURIComponent(slug)}/${encodeURIComponent(String(Number(chapter.chapter_number)))}`,
                     )
@@ -417,7 +418,7 @@ export function PublicChapterList({
                   }
                 }}
                 className={`relative z-10 flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left ${
-                  chapter.can_read || !isSelectionMode ? 'px-4 sm:px-6' : 'px-4 sm:pr-6 sm:pl-3'
+                  chapter.can_read || chapter.is_free || !isSelectionMode ? 'px-4 sm:px-6' : 'px-4 sm:pr-6 sm:pl-3'
                 }`}
               >
                 <span className="flex min-w-10 shrink-0 items-center justify-center rounded-xl bg-secondary px-2 py-2.5 text-xs font-extrabold tabular-nums text-secondary-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-data-[selected=true]:bg-primary-foreground/15 group-data-[selected=true]:text-primary-foreground sm:group-data-[selected=true]:bg-secondary sm:group-data-[selected=true]:text-secondary-foreground">
@@ -438,7 +439,12 @@ export function PublicChapterList({
                     {formatRelativeDate(chapter.published_at, renderedAt)}
                   </span>
                 </span>
-                {!chapter.can_read ? (
+                {!chapter.can_read && chapter.is_free ? (
+                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
+                    <LockKeyhole className="size-3.5" aria-hidden="true" />
+                    เข้าสู่ระบบเพื่ออ่าน
+                  </span>
+                ) : !chapter.can_read ? (
                   <span
                     aria-label={`${coinPriceFormatter.format(Number(chapter.price))} ${SITE_CONFIG.coinName}`}
                     className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary group-data-[selected=true]:bg-primary-foreground/15 group-data-[selected=true]:text-primary-foreground sm:group-data-[selected=true]:bg-primary/10 sm:group-data-[selected=true]:text-primary"

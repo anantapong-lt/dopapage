@@ -20,6 +20,7 @@ export interface PublicFeatureConfig {
   registration: boolean
   writer_application: boolean
   comments: boolean
+  free_chapters_require_login: boolean
 }
 
 function parseFeatureConfig(value: unknown): Partial<PublicFeatureConfig> | undefined {
@@ -46,6 +47,7 @@ export async function getPublicFeatureConfig(): Promise<PublicFeatureConfig> {
     registration: features?.registration === true,
     writer_application: features?.writer_application === true,
     comments: features?.comments === true,
+    free_chapters_require_login: features?.free_chapters_require_login === true,
   }
 }
 

@@ -86,6 +86,22 @@ export interface MangaChapterPagesResult {
   total: number
 }
 
+// Free chapters are readable by everyone unless the admin requires a login for them
+// (website_configs 'features'.free_chapters_require_login), in which case only signed-in users may read.
+function freeChapterReadable(currentUserId: string | null) {
+  return db`(
+    chapters.is_free
+    AND (
+      ${currentUserId}::UUID IS NOT NULL
+      OR NOT COALESCE((
+        SELECT (value->>'free_chapters_require_login')::BOOLEAN
+        FROM website_configs
+        WHERE key = 'features'
+      ), FALSE)
+    )
+  )`
+}
+
 export async function findPublicChapterForReading(
   slug: string,
   chapterNumber: number,
@@ -103,7 +119,7 @@ export async function findPublicChapterForReading(
         OR
         COALESCE(stories.creator_user_id = ${currentUserId}::UUID, FALSE)
         OR
-        chapters.is_free
+        ${freeChapterReadable(currentUserId)}
         OR EXISTS (
           SELECT 1
           FROM chapter_purchases
@@ -449,7 +465,7 @@ export async function findPublicReaderChapters(
         OR
         COALESCE(stories.creator_user_id = ${currentUserId}::UUID, FALSE)
         OR
-        chapters.is_free
+        ${freeChapterReadable(currentUserId)}
         OR EXISTS (
           SELECT 1
           FROM chapter_purchases
@@ -974,7 +990,7 @@ export async function findPublicChaptersBySlug(
           OR
           COALESCE(stories.creator_user_id = ${currentUserId}::UUID, FALSE)
           OR
-          chapters.is_free
+          ${freeChapterReadable(currentUserId)}
           OR EXISTS (
             SELECT 1
             FROM chapter_purchases

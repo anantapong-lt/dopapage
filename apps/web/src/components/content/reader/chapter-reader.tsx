@@ -122,7 +122,8 @@ export function ChapterReader({ data, commentsEnabled }: { data: PublicChapterRe
   }
 
   function navigateToChapter(chapter: PublicReaderChapter) {
-    if (!chapter.can_read) {
+    // Free chapters are never bought; when unreadable the chapter page itself asks the visitor to log in.
+    if (!chapter.can_read && !chapter.is_free) {
       setPendingChapter(chapter)
       return
     }
@@ -140,7 +141,7 @@ export function ChapterReader({ data, commentsEnabled }: { data: PublicChapterRe
 
     if (!settings.autoNext || !nextChapter || isAutoAdvancingRef.current) return
 
-    if (nextChapter.can_read || !settings.autoPurchase) {
+    if (nextChapter.can_read || nextChapter.is_free || !settings.autoPurchase) {
       navigateToChapter(nextChapter)
       return
     }

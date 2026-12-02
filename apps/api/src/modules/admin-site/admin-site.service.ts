@@ -18,6 +18,7 @@ export interface AdminSiteConfig {
     registration: boolean
     writer_application: boolean
     comments: boolean
+    free_chapters_require_login: boolean
     topup: boolean
     withdrawals: boolean
   }
@@ -39,6 +40,7 @@ const initialAdminSiteConfig: AdminSiteConfig = {
     registration: true,
     writer_application: true,
     comments: true,
+    free_chapters_require_login: false,
     topup: true,
     withdrawals: false,
   },
@@ -80,6 +82,10 @@ export async function getAdminSiteConfig(): Promise<AdminSiteConfig & { logo_url
   if (config.site) {
     const { admin_url: _adminUrl, ...site } = config.site as AdminSiteConfig['site'] & { admin_url?: string }
     config.site = site
+  }
+  if (config.features) {
+    // Older saved configs predate this flag; default it off so the admin form always has a boolean.
+    config.features.free_chapters_require_login = config.features.free_chapters_require_login === true
   }
   if (!config.site || !config.topup || !config.withdrawal || !config.features) {
     throw new Error('Website configuration is incomplete')

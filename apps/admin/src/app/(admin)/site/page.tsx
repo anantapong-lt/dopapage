@@ -21,7 +21,7 @@ interface Config {
   favicon_url: string | null
   topup: { packages: Package[] }
   withdrawal: { commission_percent: string }
-  features: Record<'registration' | 'writer_application' | 'comments' | 'topup' | 'withdrawals', boolean>
+  features: Record<'registration' | 'writer_application' | 'comments' | 'free_chapters_require_login' | 'topup' | 'withdrawals', boolean>
 }
 
 const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '')
@@ -29,6 +29,7 @@ const featureLabels: Record<keyof Config['features'], string> = {
   registration: 'เปิดให้สมัครสมาชิก',
   writer_application: 'เปิดรับสมัครนักเขียน',
   comments: 'เปิดระบบความคิดเห็น',
+  free_chapters_require_login: 'ต้องเข้าสู่ระบบก่อนอ่านตอนฟรี',
   topup: 'เปิดระบบเติมเงิน',
   withdrawals: 'เปิดระบบถอนเงิน',
 }
