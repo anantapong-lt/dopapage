@@ -86,7 +86,7 @@ export default async function ContentPage({ params }: ContentPageProps) {
             </>
           ) : null}
           <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-8 lg:p-9">
-            <div className="mx-auto w-full max-w-[13rem] lg:mx-0">
+            <div data-nosnippet className="mx-auto w-full max-w-[13rem] lg:mx-0">
               <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-muted shadow-lg ring-1 ring-border/60">
                 {story.cover_url ? (
                   <Image
@@ -111,10 +111,10 @@ export default async function ContentPage({ params }: ContentPageProps) {
             </div>
 
             <div className="min-w-0">
-              <h1 className="readji-page-title line-clamp-2 text-center text-2xl leading-[1.25] sm:text-3xl lg:text-left lg:text-3xl">
+              <h1 data-nosnippet className="readji-page-title line-clamp-2 text-center text-2xl leading-[1.25] sm:text-3xl lg:text-left lg:text-3xl">
                 {story.title}
               </h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <div data-nosnippet className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 <span>{story.primary_genre.name}</span>
                 {story.secondary_genre ? (
                   <>
@@ -132,7 +132,7 @@ export default async function ContentPage({ params }: ContentPageProps) {
                 </span>
               </div>
 
-              <div className="mt-3 flex w-fit items-center gap-2.5 py-1">
+              <div data-nosnippet className="mt-3 flex w-fit items-center gap-2.5 py-1">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground ring-1 ring-border/60">
                   <UserRound className="size-5" aria-hidden="true" />
                 </span>
@@ -145,7 +145,7 @@ export default async function ContentPage({ params }: ContentPageProps) {
               </div>
 
               {story.latest_chapter ? (
-                <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <p data-nosnippet className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                   <Clock3 className="size-3.5 text-primary" aria-hidden="true" />
                   อัปเดตล่าสุด {formatDate(story.latest_chapter.published_at)}
                   <span aria-hidden="true">·</span>
@@ -153,7 +153,7 @@ export default async function ContentPage({ params }: ContentPageProps) {
                 </p>
               ) : null}
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div data-nosnippet className="mt-4 flex flex-wrap items-center gap-2">
                 <FavoriteButton
                   slug={story.slug}
                   initialCount={Number(story.favorite_count)}

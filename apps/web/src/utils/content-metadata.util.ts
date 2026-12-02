@@ -12,12 +12,17 @@ export function absoluteSiteUrl(value: string) {
 }
 
 export function getContentDescription(story: PublicContent) {
-  const fallback = `${story.title} โดย ${story.author.display_name} อ่านรายละเอียดและเรื่องย่อได้ที่ ${SITE_CONFIG.name}`
-  const description = story.synopsis?.trim() || fallback
+  const genres = [story.primary_genre.name, story.secondary_genre?.name]
+    .filter((genre): genre is string => Boolean(genre))
+    .join(' / ')
+  // Used only when the writer has not written a synopsis yet.
+  const fallback = `อ่าน${CONTENT_TYPE_LABELS[story.type]} ${story.title} โดย ${story.author.display_name}${genres ? ` แนว ${genres}` : ''} อ่านออนไลน์ที่ ${SITE_CONFIG.name}`
+  // Line breaks in the synopsis would show up as odd gaps in search result snippets.
+  const description = story.synopsis?.replace(/\s+/g, ' ').trim() || fallback
   const characters = Array.from(description)
 
-  return characters.length > 160
-    ? `${characters.slice(0, 157).join('')}...`
+  return characters.length > 200
+    ? `${characters.slice(0, 197).join('')}...`
     : description
 }
 
