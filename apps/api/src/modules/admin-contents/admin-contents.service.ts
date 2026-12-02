@@ -54,6 +54,7 @@ export async function findAdminContents(
       INNER JOIN genres AS primary_genre ON primary_genre.id = stories.primary_genre_id
       LEFT JOIN genres AS secondary_genre ON secondary_genre.id = stories.secondary_genre_id
       WHERE users.deleted_at IS NULL
+        AND stories.deleted_at IS NULL
         AND (${type}::TEXT = 'all' OR stories.type::TEXT = ${type}::TEXT)
         AND (${status}::TEXT = 'all' OR stories.moderation_status::TEXT = ${status}::TEXT)
         AND (${genreId}::UUID IS NULL OR stories.primary_genre_id = ${genreId} OR stories.secondary_genre_id = ${genreId})
@@ -72,6 +73,7 @@ export async function findAdminContents(
       FROM stories
       INNER JOIN users ON users.id = stories.creator_user_id
       WHERE users.deleted_at IS NULL
+        AND stories.deleted_at IS NULL
         AND (${type}::TEXT = 'all' OR stories.type::TEXT = ${type}::TEXT)
         AND (${status}::TEXT = 'all' OR stories.moderation_status::TEXT = ${status}::TEXT)
         AND (${genreId}::UUID IS NULL OR stories.primary_genre_id = ${genreId} OR stories.secondary_genre_id = ${genreId})
