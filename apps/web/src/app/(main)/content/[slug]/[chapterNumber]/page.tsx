@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { LockKeyhole } from 'lucide-react'
 import { notFound } from 'next/navigation'
+import { ChapterLoginRequired } from '@/components/content/reader/chapter-login-required'
 import { ChapterReader } from '@/components/content/reader/chapter-reader'
 import { getPublicChapter, getPublicContent } from '@/controllers/content.controller'
 import { ApiError } from '@/lib/api-client'
@@ -61,6 +62,15 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
 
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       const needsLogin = error.status === 401
+      if (needsLogin) {
+        return (
+          <ChapterLoginRequired
+            loginHref={`/login?next=${encodeURIComponent(`/content/${slug}/${chapterNumber}`)}`}
+            storyHref={`/content/${encodeURIComponent(slug)}`}
+            message={error.message}
+          />
+        )
+      }
       return (
         <div className="mx-auto flex min-h-[55vh] max-w-2xl items-center px-4 py-16">
           <section className="readji-surface w-full rounded-[1.75rem] p-7 text-center sm:p-10">
