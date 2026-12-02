@@ -178,7 +178,9 @@ export async function softDeleteWriterContent(
 ): Promise<boolean> {
   const [story] = await db<Array<{ id: string }>>`
     UPDATE stories
-    SET deleted_at = NOW(), updated_at = NOW()
+    -- Rename the slug too: the unique slug index covers deleted rows, so keeping it would block reusing the URL.
+    SET deleted_at = NOW(), updated_at = NOW(),
+      slug = LEFT(slug, 200) || '-deleted-' || LEFT(REPLACE(id::TEXT, '-', ''), 12)
     WHERE id = ${contentId}
       AND creator_user_id = ${creatorUserId}
       AND deleted_at IS NULL
