@@ -22,6 +22,7 @@ interface LandingStory {
     display_name: string
   }
   created_at: Date
+  published_chapter_count: string
   latest_chapter: {
     id: string
     chapter_number: string
@@ -125,6 +126,13 @@ export async function getLandingStories(
           'display_name', users.display_name
         ) AS author,
         stories.created_at,
+        (
+          SELECT COUNT(*)::TEXT
+          FROM chapters
+          WHERE chapters.story_id = stories.id
+            AND chapters.status = ${CHAPTER_STATUS.PUBLISHED}
+            AND chapters.published_at <= NOW()
+        ) AS published_chapter_count,
         CASE WHEN latest_chapter.id IS NULL THEN NULL ELSE json_build_object(
           'id', latest_chapter.id,
           'chapter_number', latest_chapter.chapter_number::TEXT,

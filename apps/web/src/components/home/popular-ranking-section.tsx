@@ -14,8 +14,8 @@ interface PopularRankingSectionProps {
   description: string
 }
 
-function formatViews(value: string) {
-  return `${Number(value).toLocaleString('th-TH')} อ่าน`
+function formatChapterCount(value: string) {
+  return `${Number(value).toLocaleString('th-TH')} ตอน`
 }
 
 export function PopularRankingSection({
@@ -130,7 +130,7 @@ export function PopularRankingSection({
                       {story.author.display_name}
                     </p>
                     <p className="mt-0.5 text-[10px] text-muted-foreground">
-                      {formatViews(story.ranking_views)}
+                      {formatChapterCount(story.published_chapter_count)}
                     </p>
                   </div>
                 </Link>

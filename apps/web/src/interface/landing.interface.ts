@@ -20,6 +20,7 @@ export interface LandingStory {
     display_name: string
   }
   created_at: string
+  published_chapter_count: string
   latest_chapter: {
     id: string
     chapter_number: string
