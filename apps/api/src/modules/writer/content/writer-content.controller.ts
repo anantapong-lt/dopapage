@@ -8,6 +8,7 @@ import type {
 } from '../../../models/writer-content.model'
 import { STORY_TYPE } from '../../../models/story.model'
 import { deleteWriterCover, deleteWriterCoverByUrl, uploadWriterCover } from './writer-cover.service'
+import { normalizeStorySlug } from './story-slug'
 import {
   findGenreExistence,
   findWriterContent,
@@ -99,7 +100,7 @@ export async function createWriterContent(
   const title = input.title.trim()
   const alternativeTitle = optionalText(input.alternative_title)
   const shouldGenerateSlug = input.auto_generate_slug === 'true'
-  const submittedSlug = input.slug?.trim() ?? ''
+  const submittedSlug = normalizeStorySlug(input.slug ?? '')
   const slug = shouldGenerateSlug ? createRandomSlug() : submittedSlug
   const synopsis = optionalText(input.synopsis)
   const secondaryGenreId = optionalText(input.secondary_genre_id)
@@ -150,12 +151,13 @@ export async function updateWriterContent(
   const existingStory = await getWriterContent(creatorUserId, contentId, includeLocked)
   const title = input.title.trim()
   const alternativeTitle = optionalText(input.alternative_title)
-  const slug = input.slug.trim()
+  const slug = normalizeStorySlug(input.slug)
   const synopsis = optionalText(input.synopsis)
   const secondaryGenreId = optionalText(input.secondary_genre_id)
   const ageRating = parseAgeRating(input.age_rating)
 
   if (!title) throw new CreateWriterContentError('กรุณากรอกชื่อเรื่อง', 400, 'title')
+  if (!slug) throw new CreateWriterContentError('กรุณากรอกลิงก์ URL เป็นตัวอักษรหรือตัวเลข', 400, 'slug')
   await validateGenres(input.primary_genre_id, secondaryGenreId)
 
   const uploadedCover = input.cover ? await uploadWriterCover(input.cover, WRITER_COVER_OPTIMIZATION) : null

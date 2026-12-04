@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { LockKeyhole } from 'lucide-react'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { normalizeStorySlug } from '@/utils/story-slug.util'
 import { ChapterLoginRequired } from '@/components/content/reader/chapter-login-required'
 import { ChapterReader } from '@/components/content/reader/chapter-reader'
 import { getPublicChapter, getPublicContent } from '@/controllers/content.controller'
@@ -49,6 +50,11 @@ export async function generateMetadata({ params }: ChapterPageProps): Promise<Me
 export default async function ChapterPage({ params }: ChapterPageProps) {
   const { slug: rawSlug, chapterNumber } = await params
   const slug = decodeRouteParam(rawSlug)
+  const canonicalSlug = normalizeStorySlug(slug)
+  // Old links used the raw slug (spaces, capitals); send them to the canonical lowercase-hyphen URL.
+  if (canonicalSlug && canonicalSlug !== slug) {
+    permanentRedirect(`/content/${encodeURIComponent(canonicalSlug)}/${encodeURIComponent(chapterNumber)}`)
+  }
 
   try {
     const cookieHeader = (await cookies()).toString()

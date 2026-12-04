@@ -2,7 +2,8 @@ import { decodeRouteParam } from '@/utils/route-param.util'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { cookies } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { normalizeStorySlug } from '@/utils/story-slug.util'
 import { BookOpenText, ChevronDown, Clock3, Eye, UserRound } from 'lucide-react'
 import { ShareButtons } from '@/components/common/share-buttons'
 import { PublicChapterList } from '@/components/content/public-chapter-list'
@@ -54,6 +55,9 @@ export async function generateMetadata({ params }: ContentPageProps): Promise<Me
 
 export default async function ContentPage({ params }: ContentPageProps) {
   const slug = decodeRouteParam((await params).slug)
+  const canonicalSlug = normalizeStorySlug(slug)
+  // Old links used the raw slug (spaces, capitals); send them to the canonical lowercase-hyphen URL.
+  if (canonicalSlug && canonicalSlug !== slug) permanentRedirect(`/content/${encodeURIComponent(canonicalSlug)}`)
 
   try {
     const cookieHeader = (await cookies()).toString()

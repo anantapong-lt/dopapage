@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { STORY_SLUG_MAX_LENGTH } from '@/constants/story.constant'
 import { SITE_CONFIG } from '@/site.config'
+import { normalizeStorySlug } from '@/utils/story-slug.util'
 import { useCreateStoryForm } from './create-story-form'
 
 interface SlugFieldProps {
@@ -20,7 +21,7 @@ export function SlugField({
   const { clearFieldError, errors } = useCreateStoryForm()
   const [slug, setSlug] = useState(initialSlug)
   const [autoGenerate, setAutoGenerate] = useState(false)
-  const previewSlug = slug.trim() || 'your-story-slug'
+  const previewSlug = normalizeStorySlug(slug) || 'your-story-slug'
   const siteUrl = SITE_CONFIG.siteUrl.replace(/\/$/, '')
 
   return (
@@ -80,7 +81,7 @@ export function SlugField({
         </p>
       )}
       <p className="text-xs text-muted-foreground">
-        ใช้เป็นส่วนหนึ่งของลิงก์และต้องไม่ซ้ำกับเนื้อหาอื่น
+        ใช้เป็นส่วนหนึ่งของลิงก์และต้องไม่ซ้ำกับเนื้อหาอื่น ระบบจะแปลงเป็นตัวพิมพ์เล็กและใช้ - แทนช่องว่างให้อัตโนมัติ
       </p>
     </div>
   )
